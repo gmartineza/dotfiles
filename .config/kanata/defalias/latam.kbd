@@ -24,6 +24,9 @@
   ~  RA-]   ;; dead key: follow with space
   `  RA-\   ;; dead key: follow with space
   ^  RA-'   ;; dead key: follow with space
+  .  .
+  ,  ,
+  -  /
 )
 
 ;; vim: set ft=lisp:

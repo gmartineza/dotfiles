@@ -9,8 +9,8 @@
 (deflayer numsym
   _ _ _ _ _
           1    2    3    4    5     6    7    8    9    0
-          @na  @ns  @nd  @nf  @ng   @nj  @nk  @nl  @n;  @=
-  @n@ @@  @<   @n'  @+   @~         @&   bspc spc  @`   @^
+          @na  @ns  @nd  @nf  @ng   @nj  @nk  @nl  @n;  @n'
+  @n@ @@  @<   @`   @+   @~         @\   bspc @.  @-   @,
   _ spc _ _
 )
 
@@ -21,11 +21,11 @@
   nd (t! hrm_middle @}  $lhs)
   nf (t! hrm_index  @´  $lhs)
   ng (t! hrm_inner  @¿  $lhs)
-  nj (t! hrm_inner  @\  $rhs)
+  nj (t! hrm_inner  @&  $rhs)
   nk (t! hrm_index  @/  $rhs)
   nl (t! hrm_middle @pl $rhs)
   n; (t! hrm_ring   @pr $rhs)
-  n' (t! hrm_pinky  @|  $rhs)
+  n' (t! hrm_pinky  @=  $rhs)
 
   ;; lsft mirrors nubs, like @q on main
   n@ (tap-hold-release $TAPPING_TERM $TAPPING_TERM @@ lsft)
