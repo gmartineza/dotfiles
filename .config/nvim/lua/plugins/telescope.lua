@@ -51,9 +51,11 @@ return {
     local lga_actions = require 'telescope-live-grep-args.actions'
     require('telescope').setup {
       defaults = {
+        layout_strategy = 'horizontal',
+        path_display = { 'truncate' },
         mappings = {
-          i = { ['<C-a>'] = actions.select_all },
-          n = { ['<C-a>'] = actions.select_all },
+          i = { ['<C-a>'] = actions.select_all, ['<M-p>'] = require('telescope.actions.layout').toggle_preview },
+          n = { ['<C-a>'] = actions.select_all, ['<M-p>'] = require('telescope.actions.layout').toggle_preview },
         },
       },
       extensions = {
