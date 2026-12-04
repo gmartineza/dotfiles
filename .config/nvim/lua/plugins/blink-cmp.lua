@@ -1,5 +1,6 @@
 return {
   'saghen/blink.cmp',
+  cond = not vim.g.vscode, -- VS Code provides this
   version = '1.*',
   -- also a dependency of nvim-lspconfig: blink registers its LSP capabilities on load, before servers start
   event = 'InsertEnter',

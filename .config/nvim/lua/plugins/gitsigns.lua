@@ -1,6 +1,7 @@
 -- Adds git related signs to the gutter, as well as utilities for managing changes
 return {
   'lewis6991/gitsigns.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
   enabled = true,
   event = { 'BufReadPre', 'BufNewFile' },
   opts = {

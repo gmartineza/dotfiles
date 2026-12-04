@@ -1,6 +1,7 @@
 -- Useful plugin to show you pending keybinds.
 return {
   'folke/which-key.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
   event = 'VeryLazy',
   opts = {
     -- Delay between pressing a key and opening which-key (milliseconds)

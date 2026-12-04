@@ -11,6 +11,7 @@ end
 
 return {
   'nvim-treesitter/nvim-treesitter',
+  cond = not vim.g.vscode, -- VS Code provides this
   branch = 'main',
   lazy = false, -- the main branch does not support lazy-loading
   build = function()

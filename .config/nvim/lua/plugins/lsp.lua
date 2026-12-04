@@ -1,6 +1,7 @@
 -- LSP keymaps, server configuration, Mason tools installation. See `:help lsp-vs-treesitter`
 return {
   'neovim/nvim-lspconfig',
+  cond = not vim.g.vscode, -- VS Code provides this
   event = { 'BufReadPre', 'BufNewFile' },
   dependencies = {
     -- loaded with lspconfig so mason's bin dir is on PATH before servers start

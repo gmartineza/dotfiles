@@ -6,6 +6,7 @@ end
 
 return {
   'nvim-telescope/telescope.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
   cmd = 'Telescope',
   event = 'LspAttach', -- so ui-select covers code action menus (gra) from the first one
 

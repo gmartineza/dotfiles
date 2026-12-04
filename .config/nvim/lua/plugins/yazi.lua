@@ -1,5 +1,6 @@
 return {
   'mikavilpas/yazi.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
   version = '*', -- latest stable
   dependencies = { 'nvim-lua/plenary.nvim' },
   cmd = 'Yazi',

@@ -1,5 +1,6 @@
 return {
   'stevearc/oil.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
   lazy = false,
   keys = {
     { '<leader>o', '<cmd>Oil<CR>', desc = 'Open Oil' },
