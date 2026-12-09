@@ -24,6 +24,8 @@ vim.g.have_nerd_font = false
 -- [[ Setting options ]]
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
+vim.opt.undofile = true
+vim.opt.swapfile = false
 
 -- [[ Keymaps ]]
 vim.keymap.set("n", " ", "<Nop>")
@@ -46,8 +48,6 @@ else
   vim.opt.smarttab = true
   vim.opt.expandtab = true
   vim.opt.tabstop = 4
-  vim.opt.undofile = true
-  vim.opt.swapfile = false
   vim.opt.termguicolors = true
   vim.opt.cursorline = true
   vim.opt.wrap = false
