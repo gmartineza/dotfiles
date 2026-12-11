@@ -103,7 +103,7 @@
 ;; (include deflayer/base/dvorak.kbd)       ;; QWERTY to Dvorak
 ;; (include deflayer/base/ergol.kbd)        ;; AZERTY to Ergo-L
 ;; (include deflayer/base/lafayette.kbd)    ;; AZERTY to QWERTY-Lafayette
-(include deflayer/base/custom.kbd)       ;; custom alpha layout + transparent/kbm toggle layers
+(include deflayer/base/custom.kbd)       ;; custom alpha layout + transparent/gaming toggle layers
 
 
 ;; NOTE:
