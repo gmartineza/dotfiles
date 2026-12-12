@@ -207,37 +207,37 @@
 ;; deflayermap so keys outside defsrc (number row, y, h, n) can be remapped;
 ;; unmapped keys pass through.
 (deflayermap (gaming)
-  u w
-  i a
-  j s
-  k d
+  y w
+  u a
+  h s
+  j d
 
-  t tab
-  y 1     ;;would be q
-  o e
-  p r
-  [ t
-  ] y
+  r tab
+  t 1     ;;would be q
+  i e
+  o r
+  p t
+  [ y
 
-  g 3     ;;would be caps
-  h ctl  ;; would be a
-  l f
-  ; g
-  ' h
+  f 3     ;;would be caps
+  g ctl  ;; would be a
+  k f
+  l g
+  ; h
 
-  b z
-  n x
-  , 2
-  . v
-  / b
-  rsft n
+  v z
+  b x
+  m 2
+  , v
+  . b
+  / n
 
-  6 q     ;; would be 1
-  7 c     ;; would be 2
-  8 caps  ;; would be 3
-  9 4
-  0 5
-  - 6
+  5 q     ;; would be 1
+  6 c     ;; would be 2
+  7 caps  ;; would be 3
+  8 4
+  9 5
+  0 6
 
   ralt pgup
   menu pgdn
