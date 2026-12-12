@@ -1,163 +1,302 @@
-;;==========================================================================;;
-;;                                                                          ;;
-;;  Pick and choose the features you want for your keyboard:                ;;
-;;  angle mod, dual keys, keyboard layout, navigation layer...              ;;
-;;                                                                          ;;
-;;==========================================================================;;
-
-;; Customized Ækeynox (https://github.com/OneDeadKey/kanata-config-aekeynox).
-;; Custom files: defsrc/custom.kbd, defcfg/flavor_custom.kbd, defalias/latam.kbd,
-;; deflayer/base/custom.kbd, deflayer/{numsym,extend,fkeys}.kbd.
+;; Customized Ækeynox (https://github.com/OneDeadKey/kanata-config-aekeynox), single file.
 ;; Live reload: Space+G (Ext layer).
 
-;; General settings
-(include defcfg/settings.kbd)
+(defcfg
+  process-unmapped-keys yes
+  log-layer-changes no
+  windows-altgr cancel-lctl-press
+  ;; windows-sync-keystates none ;; https://github.com/jtroo/kanata/issues/2115
+)
 
+(defvar
 
-;; NOTE:
-;;============================================================================
-;; Every section below must enable ONE and only one `include` statement:
-;;============================================================================
-;;  - do not delete or reorder existing sections
-;;  - enable each feature by un-commenting the related line
-;;    (a commented line starts with ;;)
+  ;; Below this value, these keys just produce Space or a homerow letter.
+  TAPPING_TERM 250
 
+  ;; Above this value, these keys just behave as modifiers (Shift and Symbols).
+  HOLDING_TERM 150
 
-;;-----------------------------------------------------------------------------
-;; Keyboard Geometry
-;;-----------------------------------------------------------------------------
-;; Pick the configuration matching your keyboard:
-;; ISO (a.k.a. 102/105 keys) or ANSI (a.k.a. 101/104 keys).
-;; If the key next to the left Shift is `Z`, your keyboard is ANSI.
+  ;; Maximum time (ms) for a double key press to enable repetitions.
+  QUICK_TAP 200
 
-;; (include defsrc/iso.kbd)
-;; (include defsrc/ansi.kbd)
-;; custom: geometry and finger assignment both live in defsrc/custom.kbd
+  ;; Flow-tap (ms): a dual key pressed within this time of recent typing stays a tap.
+  FLOW_TERM 140
+)
 
+(platform (macos) (defvar
+  HM1 lctl  ;; Control  (index)
+  HM2 lmet  ;; Command  (middle)
+  HM3 lalt  ;; Option   (ring)
+))
+(platform (linux win winiov2 wintercept) (defvar
+  HM1 lctl  ;; Control  (index)
+  HM2 lsft  ;; Shift    (middle)
+  HM3 lmet  ;; Meta     (ring)
+  HM4 ralt  ;; AltGr    (inner column)
+  HM5 lalt  ;; Alt      (pinky)
+))
 
-;;-----------------------------------------------------------------------------
-;; Finger Assignment (angle-mod)
-;;-----------------------------------------------------------------------------
-;; Angle-mods can be enabled here, i.e. ZXCVB can be shifted to the left.
-;; More details here: https://colemakmods.github.io/ergonomic-mods/angle.html
+;; - bottom row: lsft and nubs both act as the bottom-left key,
+;;   so the same layout works on ANSI (no nubs) and ISO keyboards
+;;
+;;   f6   f7                                   -    =    ]
+;;        q    w    e    r    t     u    i    o    p    [
+;;        a    s    d    f    g     j    k    l    ;    '
+;;   lsft nubs z    x    c    v     m    ,    .    /    rsft
+;;                  lalt      spc       ralt menu
 
-;; (include defsrc/layout.kbd)                ;; standard finger assignment
-;; (include defsrc/layout_anglemod.kbd)       ;; ZXCVB are shifted to the left
-;; (include defsrc/layout_wide_anglemod.kbd)  ;; angle-mod + right hand shifted by one key
-(include defsrc/custom.kbd)                ;; wide-mod subset, ANSI/ISO bottom-left duplicate, f6/f7 toggles
+(defsrc
+  f6 f7 - = ]
+          q w e r t  u i o p [
+          a s d f g  j k l ; '
+  lsft nubs z x c v  m , . / rsft
+  lalt spc ralt menu
+)
 
+;; Same-hand keys for chordal hold: a homerow mod pressed with one of these
+;; resolves as a tap (see `modkey`).
+(defvar
 
-;;-----------------------------------------------------------------------------
-;; Flavor (dual keys)
-;;-----------------------------------------------------------------------------
-;; Dual keys can be enabled here:
-;;  - `EZ`: no dual keys
-;;    = standard keyboard behavior
-;;  - `TT`: thumb-taps
-;;    - the right thumb key brings the `Symbols` layer
-;;    - a long press on the space bar brings the `Navigation` layer
-;;    - a quick tap on the left/right thumb key makes Backspace/Enter
-;;  - `HRM`: thumb-taps + home row mods
-;;    - the left thumb key becomes Shift
-;;    - SDF/JKL become Meta/Ctrl/Alt when held
+  lhs (
+  f6
+          q w e r t
+  lsft nubs z x c v
+  spc menu
+  )
 
-;; (include defcfg/flavor_ez.kbd)    ;; standard keyboard behavior
-;; (include defcfg/flavor_tt.kbd)    ;; thumb taps
-;; (include defcfg/flavor_hrm.kbd)   ;; thumb taps + home row mods
-(include defcfg/flavor_custom.kbd)   ;; Fun/Space-Ext/NumSym thumbs + flow-tap home row mods
+  rhs (
+  f6 - = ]
+                     y u i o p [
+                     h
+                     n m , . /
+  spc menu
+  )
+)
 
+;;==============================================================================
+;; Custom flavor: thumb layer keys + flow-tap homerow mods.
+;;  - Space: Ext layer when held, Space when tapped
+;;  - RightThumb (ralt): Sym layer when held, Return when tapped
+;;  - Homerow mods (same in every layer), pinky to index: alt, met, sft, ctl;
+;;    inner column=AltGr (ralt)
 
-;;-----------------------------------------------------------------------------
-;; Host Layout
-;;-----------------------------------------------------------------------------
-;; The whole `Symbols` layer and some `Navigation` shortcuts depend on the host
-;; keyboard layout, i.e. the layout defined in your system settings.
-;; Pick your aliases accordingly below.
+;; Adapted from Kenkyo's flowtap/charmod templates (MIT, https://github.com/argenkiwi/kenkyo).
+;; Change: hold side uses tap-hold-release-keys with the same-hand key list (chordal hold).
+;; Release variant: another key pressed+released while held resolves hold immediately (no timeout wait).
+;;==============================================================================
 
-;; (include defalias/qwerty.kbd)
-;; (include defalias/qwertz.kbd)
-;; (include defalias/azerty.kbd)
-;; (include defalias/lafayette.kbd)
-;; (include defalias/ergol.kbd)
-;; (include defalias/bepo.kbd)
-(include defalias/latam.kbd)
+(deftemplate modkey (char mod tapkeys)
+  (switch
+    ((key-timing 3 less-than $FLOW_TERM)) $char break
+    () (tap-hold-release-keys $TAPPING_TERM $TAPPING_TERM $char $mod $tapkeys) break
+  )
+)
 
+(deftemplate hrm_index (key hand)
+  (t! modkey $key $HM1 $hand)
+)
 
-;;-----------------------------------------------------------------------------
-;; `Base` Layer (and layout emulation)
-;;-----------------------------------------------------------------------------
-;; The `Base` layer can be either:
-;;  - the hardware layout (`base.kbd`)
-;;    => your keyboard follows the host layout (= default behavior),
-;;       which is defined in your system settings.
-;;  - an emulated layout (`base/*.kbd`)
-;;    => your keyboard follows this emulated layout instead of the host layout.
-;;    /!\ This works perfectly with ASCII layout such as QWERTY ANSI,
-;;        but has limitations with non-ASCII layouts.
-;;    /!\ Make sure that the expected host layout (e.g. QWERTY, AZERTY)
-;;        has been selected in the previous section.
+;; Shift skips the flow-tap guard (and resolves after 50ms) so capitals work mid-word.
+(deftemplate hrm_middle (key hand)
+  (tap-hold-release-keys 50 $TAPPING_TERM $key $HM2 $hand)
+)
 
-;; (include deflayer/base.kbd)              ;; no emulation
-;; (include deflayer/base/colemak.kbd)      ;; QWERTY to Colemak
-;; (include deflayer/base/colemak_dh.kbd)   ;; QWERTY to Colemak-DH
-;; (include deflayer/base/dvorak.kbd)       ;; QWERTY to Dvorak
-;; (include deflayer/base/ergol.kbd)        ;; AZERTY to Ergo-L
-;; (include deflayer/base/lafayette.kbd)    ;; AZERTY to QWERTY-Lafayette
-(include deflayer/base/custom.kbd)       ;; custom alpha layout + transparent/gaming toggle layers
+(deftemplate hrm_ring (key hand)
+  (t! modkey $key $HM3 $hand)
+)
 
+(deftemplate hrm_inner (key hand)
+  (t! modkey $key $HM4 $hand)
+)
 
-;; NOTE:
-;; If dual keys are not enabled (see the "Flavor" section above),
-;; the rest of this file can be ignored.
+(deftemplate hrm_pinky (key hand)
+  (t! modkey $key $HM5 $hand)
+)
 
+(defalias
+  ;; Space: flowtap-guarded tap-hold. Tap=spc, hold=Ext layer, tap-then-hold=repeat spc.
+  ;; Fast-typed space stays space (no key-list primitive: any listed key would force-tap and kill nav).
+  nav (switch
+        ((key-timing 3 less-than $FLOW_TERM)) spc break
+        () (tap-hold-release $TAPPING_TERM $TAPPING_TERM spc (layer-while-held extend)) break
+      )
 
-;;-----------------------------------------------------------------------------
-;; `Symbols` Layer
-;;-----------------------------------------------------------------------------
-;; Triggered by Sym (right thumb key).
-;;  - by default, brings a Symbols layer
-;;  - with the `altgr` variant, the right thumb key becomes AltGr/Option
+  sym (tap-hold-press $QUICK_TAP $HOLDING_TERM bspc (layer-while-held sym))
+)
 
-;; (include deflayer/symbols.kbd)        ;; programming symbols
-;; (include deflayer/symbols_altgr.kbd)  ;; AltGr/Option layer
-(include deflayer/numsym.kbd)         ;; numbers on top row + symbols, held by RightThumb
+;;==============================================================================
+;; defalias/latam.kbd
+;; Latin American QWERTY aliases
+;; Same alias names as qwerty.kbd; values are the US key names that produce
+;; each character on a LatAm host layout (RA = AltGr).
+;; Only the aliases used by the Sym layer are defined.
+;;==============================================================================
 
+(defalias
+  ñ  ;
+  {  '
+  }  \
+  ´  [      ;; dead key: accents (á é í ó ú), Shift gives ¨
+  ¿  =
+  \  RA--
+  /  S-7
+  pl S-8
+  pr S-9
+  |  `
 
-;;-----------------------------------------------------------------------------
-;; `NumLock` Layer
-;;-----------------------------------------------------------------------------
-;; Enabled by Nav+[P], disabled by [P] or Sym.
-;; Similar to the `numpad` layer below, but locked, and without any dual key.
+  @  RA-q
+  <  nubs
+  +  ]
+  =  S-0
+  &  S-6
+  ~  RA-]   ;; dead key
+  `  RA-\   ;; dead key
+  ^  RA-'   ;; dead key
+  .  .
+  ,  ,
+  -  /
+)
 
-;; (include deflayer/numlock.kbd)  ;; custom: disabled
+;;==============================================================================
+;; Graphite 'main' layout (github.com/rdavison/graphite-layout)
+;; TODO: f6: go-to main layer f7: cycle transparent & gaming
+;;==============================================================================
 
+;; ] key (+ on LatAm) types ´ instead
 
-;;-----------------------------------------------------------------------------
-;; `Numbers` Layer
-;;-----------------------------------------------------------------------------
-;; Triggered by Sym+Shift.
+(deflayer main
+  @tr XX ' \ [
+       b   l   d   w   z    -   f   o   u   j
+       @ha @hs @hd @hf @hg  @hj @hk @hl @h; @h'
+  @q   q   x   m   c   v    k   p   .   /   ,
+  _ @nav @sym menu
+)
 
-;; (include deflayer/numpad.kbd)  ;; right-hand numpad, like on the default Navigation layer
-;; (include deflayer/numrow.kbd)  ;; numbers on the home row, Shift+numbers on the top row
-;; custom: disabled, numbers live in numsym
+;; home row mods
 
+(defalias
+  ha (t! hrm_pinky  n $lhs)
+  hs (t! hrm_ring   r $lhs)
+  hd (t! hrm_middle t $lhs)
+  hf (t! hrm_index  s $lhs)
+  hg (t! hrm_inner  g $lhs)
+  hj (t! hrm_inner  y $rhs)
+  hk (t! hrm_index  h $rhs)
+  hl (t! hrm_middle a $rhs)
+  h; (t! hrm_ring   e $rhs)
+  h' (t! hrm_pinky  i $rhs)
 
-;;-----------------------------------------------------------------------------
-;; `Navigation` Layer
-;;-----------------------------------------------------------------------------
-;; Triggered by a long press on the spacebar.
+  ;; lsft mirrors nubs (ANSI keyboards have no nubs), Shift when held
+  q (tap-hold-release $TAPPING_TERM $TAPPING_TERM q lsft)
 
-;; (include deflayer/navigation.kbd)      ;; arrows on ESDF, NumPad under the right hand
-;; (include deflayer/navigation_vim.kbd)  ;; arrows on HJKL, advanced keys under the left hand
-(include deflayer/extend.kbd)           ;; media, arrows right, mods left
+  tr (layer-switch transparent)
+  mn  (layer-switch main)
+  gm  (layer-switch gaming)
+)
 
+(deflayer transparent
+  @gm @mn  - = ]
+          q w e r t  u i o p [
+          a s d f g  j k l ; '
+  lsft nubs z x c v  m , . / rsft
+  lalt spc ralt menu
+)
 
-;;-----------------------------------------------------------------------------
-;; `Fun/Media` Layer
-;;-----------------------------------------------------------------------------
-;; Triggered by Nav+Sym.
+;; Right-shifted square movement: u/j/i/k = w/s/a/d, pinky y/h = sprint/crouch,
+;; index cluster o/l/p/;/[/' = e/f/r/g/x/z, 7-= = 1-6
+;; deflayermap so keys outside defsrc (number row, y, h, n) can be remapped;
+;; unmapped keys pass through.
+(deflayermap (gaming)
+  u w
+  i a
+  j s
+  k d
 
-;; (include deflayer/funmedia.kbd)
-(include deflayer/fkeys.kbd)  ;; F1-F10 top row, F11/F12 inner columns
+  t tab
+  y 1     ;;would be q
+  o e
+  p r
+  [ t
+  ] y
+
+  g 3     ;;would be caps
+  h ctl  ;; would be a
+  l f
+  ; g
+  ' h
+
+  b z
+  n x
+  , 2
+  . v
+  / b
+  rsft n
+
+  6 q     ;; would be 1
+  7 c     ;; would be 2
+  8 caps  ;; would be 3
+  9 4
+  0 5
+  - 6
+
+  ralt pgup
+  menu pgdn
+
+  f6 @tr
+  f7 @mn
+
+  ;; remap in-game: 
+  ;; 1. ADS                 -> pgup 
+  ;; 2. Sprint/dash (lsft)  -> mb4
+)
+
+;;==============================================================================
+;; Sym layer (RightThumb held): numbers on the top row + symbols, homerow mods kept.
+;; bspc/spc sit where Ext has them.
+;; Shift(homerow)+number gives the host layout's shifted numbers (LatAm: !""#$%&/()=).
+;;
+;;        1    2    3    4    5     6    7    8    9    0
+;;        ñ    {    }    ´    ¿     \    /    (    )    =
+;;   @    @    <    |    +    ~     &    bspc spc  `    ^
+;;==============================================================================
+
+(deflayer sym
+  _ _ _ _ _
+          1    2    3    4    5     6    7    8    9    0
+          @na  @ns  @nd  @nf  @ng   @nj  @nk  @nl  @n;  @n'
+  @n@ @@  @`   @<   @+   @~         @&   bspc @.  @-   @,
+  _ spc _ _
+)
+
+;; home row mods
+(defalias
+  na (t! hrm_pinky  @ñ  $lhs)
+  ns (t! hrm_ring   @{  $lhs)
+  nd (t! hrm_middle @}  $lhs)
+  nf (t! hrm_index  @´  $lhs)
+  ng (t! hrm_inner  @¿  $lhs)
+  nj (t! hrm_inner  @\ $rhs)
+  nk (t! hrm_index  @/  $rhs)
+  nl (t! hrm_middle @pl $rhs)
+  n; (t! hrm_ring   @pr $rhs)
+  n' (t! hrm_pinky  @=  $rhs)
+
+  ;; lsft mirrors nubs, like @q on main
+  n@ (tap-hold-release $TAPPING_TERM $TAPPING_TERM @@ lsft)
+)
+
+;;==============================================================================
+;; Ext layer (Space held): media on top, navigation under the right hand,
+;; plain homerow mods under the left hand.
+;; The `lrld` action stands for "live reload".
+;;==============================================================================
+
+(deflayer extend
+  f6 f7 pause prnt _
+       prev vold pp   volu next   pgup home up   end   esc
+       $HM5 $HM3 $HM2 $HM1 lrld   pgdn left down right ret
+  _    mute menu caps C-ins S-ins tab  bspc spc  del   nubs
+  _ _ XX _
+)
 
 ;; vim: set ft=lisp:
