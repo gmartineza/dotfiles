@@ -249,6 +249,7 @@
   f7 @mn
 
   ;; remap in-game: 1 -> pgup
+)
 
 ;;==============================================================================
 ;; Sym layer (RightThumb held): numbers on the top row + symbols, homerow mods kept.
