@@ -9,6 +9,7 @@ foreach ($l in $links.GetEnumerator()) {
     $i = Get-Item $l.Key -Force -ErrorAction SilentlyContinue
     if ($i -and $i.LinkType -eq 'SymbolicLink') { continue }
     if ($i) { Move-Item $l.Key "$($l.Key).bak" -Force }
+    New-Item -ItemType Directory -Force (Split-Path $l.Key) | Out-Null
     New-Item -ItemType SymbolicLink -Path $l.Key -Target $l.Value | Out-Null
     "linked $($l.Key)"
 }
