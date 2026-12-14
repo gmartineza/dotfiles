@@ -121,7 +121,7 @@
         () (tap-hold-release $TAPPING_TERM $TAPPING_TERM spc (layer-while-held extend)) break
       )
 
-  sym (tap-hold-press $QUICK_TAP $HOLDING_TERM bspc (layer-while-held sym))
+  sym (tap-hold-press $QUICK_TAP $HOLDING_TERM ret (layer-while-held sym))
 )
 
 ;;==============================================================================
@@ -253,12 +253,6 @@
 
 ;;==============================================================================
 ;; Sym layer (RightThumb held): numbers on the top row + symbols, homerow mods kept.
-;; bspc/spc sit where Ext has them.
-;; Shift(homerow)+number gives the host layout's shifted numbers (LatAm: !""#$%&/()=).
-;;
-;;        1    2    3    4    5     6    7    8    9    0
-;;        ñ    {    }    ´    ¿     \    /    (    )    =
-;;   @    @    <    |    +    ~     &    bspc spc  `    ^
 ;;==============================================================================
 
 (deflayer sym
