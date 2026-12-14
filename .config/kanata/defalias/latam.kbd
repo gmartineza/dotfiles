@@ -1,0 +1,32 @@
+;; Latin American QWERTY aliases
+;; Same alias names as qwerty.kbd; values are the US key names that produce
+;; each character on a LatAm host layout (RA = AltGr).
+;; Only the aliases used by the NumSym layer are defined.
+
+;; Symbols
+(defalias
+  ñ  ;
+  {  '
+  }  \
+  ´  [      ;; dead key: accents (á é í ó ú), Shift gives ¨
+  ¿  =
+  \  RA--
+  /  S-7
+  pl S-8
+  pr S-9
+  |  `
+
+  @  RA-q
+  <  nubs
+  +  ]
+  =  S-0
+  &  S-6
+  ~  RA-]   ;; dead key: follow with space
+  `  RA-\   ;; dead key: follow with space
+  ^  RA-'   ;; dead key: follow with space
+  .  .
+  ,  ,
+  -  /
+)
+
+;; vim: set ft=lisp:

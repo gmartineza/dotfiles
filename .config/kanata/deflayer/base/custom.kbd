@@ -1,0 +1,55 @@
+;; Custom alpha layout (emulated on a QWERTY host)
+;; f6: toggle the transparent (plain keyboard) layer, f7: switch to the gaming layer.
+
+(deflayer main
+  @trs @gm ' \ [  ;; ] key (+ on LatAm) types ´ instead
+       b   l   d   w   z    -   f   o   u   j
+       @ha @hs @hd @hf @hg  @hj @hk @hl @h; @h'
+  @q   q   x   m   c   v    k   p   .   /   ,
+  @fun @nav @sym menu
+)
+
+;; home row mods
+(defalias
+  ha (t! hrm_pinky  n $lhs)
+  hs (t! hrm_ring   r $lhs)
+  hd (t! hrm_middle t $lhs)
+  hf (t! hrm_index  s $lhs)
+  hg (t! hrm_inner  g $lhs)
+  hj (t! hrm_inner  y $rhs)
+  hk (t! hrm_index  h $rhs)
+  hl (t! hrm_middle a $rhs)
+  h; (t! hrm_ring   e $rhs)
+  h' (t! hrm_pinky  i $rhs)
+
+  ;; lsft mirrors nubs (ANSI keyboards have no nubs), Shift when held
+  q (tap-hold-release $TAPPING_TERM $TAPPING_TERM q lsft)
+
+  trs (layer-switch transparent)
+  mn  (layer-switch main)
+  gm  (layer-switch gaming)
+)
+
+(deflayer transparent
+  @mn f7 - = ]
+          q w e r t  u i o p [
+          a s d f g  j k l ; '
+  lsft nubs z x c v  m , . / rsft
+  lalt spc ralt menu
+)
+
+;; Right-shifted square movement: u/j/i/k = w/s/a/d, pinky y/h = sprint/crouch,
+;; index cluster o/l/p/;/[/' = e/f/r/g/x/z, 7-= = 1-6, spc = ADS, ralt = jump.
+;; deflayermap so keys outside defsrc (number row, y, h, n) can be remapped;
+;; unmapped keys pass through.
+(deflayermap (gaming)
+  f6 @mn
+  7 1  8 2  9 3  0 4  - 5  = 6
+  t q    y lsft  u w  i a  o e  p r  [ x
+  g tab  h lctl  j s  k d  l f  ; g  ' z
+  n v  m c  , b  . m
+  spc mrgt  ;; synthetic click: if anti-cheat blocks it, use f13 and bind ADS in-game
+  ralt spc
+)
+
+;; vim: set ft=lisp:

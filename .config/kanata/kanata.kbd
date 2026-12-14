@@ -1,121 +1,302 @@
+;; Customized Ækeynox (https://github.com/OneDeadKey/kanata-config-aekeynox), single file.
+;; Live reload: Space+G (Ext layer).
+
 (defcfg
   process-unmapped-keys yes
   log-layer-changes no
-  windows-altgr add-lctl-release
-  concurrent-tap-hold yes ;; defchordsv2
+  windows-altgr cancel-lctl-press
+  ;; windows-sync-keystates none ;; https://github.com/jtroo/kanata/issues/2115
 )
+
+(defvar
+
+  ;; Below this value, these keys just produce Space or a homerow letter.
+  TAPPING_TERM 250
+
+  ;; Above this value, these keys just behave as modifiers (Shift and Symbols).
+  HOLDING_TERM 150
+
+  ;; Maximum time (ms) for a double key press to enable repetitions.
+  QUICK_TAP 200
+
+  ;; Flow-tap (ms): a dual key pressed within this time of recent typing stays a tap.
+  FLOW_TERM 140
+)
+
+(platform (macos) (defvar
+  HM1 lctl  ;; Control  (index)
+  HM2 lmet  ;; Command  (middle)
+  HM3 lalt  ;; Option   (ring)
+))
+(platform (linux win winiov2 wintercept) (defvar
+  HM1 lctl  ;; Control  (index)
+  HM2 lsft  ;; Shift    (middle)
+  HM3 lmet  ;; Meta     (ring)
+  HM4 ralt  ;; AltGr    (inner column)
+  HM5 lalt  ;; Alt      (pinky)
+))
+
+;; - bottom row: lsft and nubs both act as the bottom-left key,
+;;   so the same layout works on ANSI (no nubs) and ISO keyboards
+;;
+;;   f6   f7                                   -    =    ]
+;;        q    w    e    r    t     u    i    o    p    [
+;;        a    s    d    f    g     j    k    l    ;    '
+;;   lsft nubs z    x    c    v     m    ,    .    /    rsft
+;;                  lalt      spc       ralt menu
 
 (defsrc
-  f6 f7 - =
-          q w e r t  y u i o p \
-  caps    a s d f g  h j k l ; '
-  lsft nubs z x c v  n m , . /
-  spc ralt menu
+  f6 f7 - = ]
+          q w e r t  u i o p [
+          a s d f g  j k l ; '
+  lsft nubs z x c v  m , . / rsft
+  lalt spc ralt menu
 )
 
+;; Same-hand keys for chordal hold: a homerow mod pressed with one of these
+;; resolves as a tap (see `modkey`).
 (defvar
 
   lhs (
   f6
           q w e r t
-          a s   f g
   lsft nubs z x c v
   spc menu
   )
 
   rhs (
-  f6 - =
-                     y u i o p \
-                     h j   l ; '
+  f6 - = ]
+                     y u i o p [
+                     h
                      n m , . /
   spc menu
   )
 )
 
+;;==============================================================================
+;; Custom flavor: thumb layer keys + flow-tap homerow mods.
+;;  - Space: Ext layer when held, Space when tapped
+;;  - RightThumb (ralt): Sym layer when held, Return when tapped
+;;  - Homerow mods (same in every layer), pinky to index: alt, met, sft, ctl;
+;;    inner column=AltGr (ralt)
+
 ;; Adapted from Kenkyo's flowtap/charmod templates (MIT, https://github.com/argenkiwi/kenkyo).
 ;; Change: hold side uses tap-hold-release-keys with the same-hand key list (chordal hold).
 ;; Release variant: another key pressed+released while held resolves hold immediately (no timeout wait).
+;;==============================================================================
+
 (deftemplate modkey (char mod tapkeys)
   (switch
-    ((key-timing 3 less-than 140)) $char break
-    () (tap-hold-release-keys 250 250 $char $mod $tapkeys) break
+    ((key-timing 3 less-than $FLOW_TERM)) $char break
+    () (tap-hold-release-keys $TAPPING_TERM $TAPPING_TERM $char $mod $tapkeys) break
   )
+)
+
+(deftemplate hrm_index (key hand)
+  (t! modkey $key $HM1 $hand)
+)
+
+;; Shift skips the flow-tap guard (and resolves after 50ms) so capitals work mid-word.
+(deftemplate hrm_middle (key hand)
+  (tap-hold-release-keys 50 $TAPPING_TERM $key $HM2 $hand)
+)
+
+(deftemplate hrm_ring (key hand)
+  (t! modkey $key $HM3 $hand)
+)
+
+(deftemplate hrm_inner (key hand)
+  (t! modkey $key $HM4 $hand)
+)
+
+(deftemplate hrm_pinky (key hand)
+  (t! modkey $key $HM5 $hand)
 )
 
 (defalias
-  trs (layer-switch transparent)
-  mn  (layer-switch main)
-  kb  (layer-switch kbm) ;; kbm layer: ralt->f13, menu->f14 (RL ignores ralt/menu)
-  ;; Tap-hold modifiers
-  lm  (t! modkey                    x lmet $lhs)
-  la  (t! modkey                    r lalt $lhs)
-  lc  (t! modkey                    s lctl $lhs)
-  ls  (tap-hold-release-keys 50 250 t lsft $lhs)
-  lar (t! modkey                    g ralt $lhs)
-  rar (tap-hold-release-keys 50 250 y ralt $rhs)
-  rs  (tap-hold-release-keys 50 250 a rsft $rhs)
-  rc  (t! modkey                    h rctl $rhs)
-  ra  (t! modkey                    e lalt $rhs)
-  rm  (t! modkey                    / rmet $rhs)
-  q   (tap-hold-release 250 250     q lsft)
-  ;; Space: flowtap-guarded tap-hold. Tap=spc, hold=extend layer, tap-then-hold=repeat spc.
+  ;; Space: flowtap-guarded tap-hold. Tap=spc, hold=Ext layer, tap-then-hold=repeat spc.
   ;; Fast-typed space stays space (no key-list primitive: any listed key would force-tap and kill nav).
-  sp  (switch
-        ((key-timing 3 less-than 140)) spc break
-        () (tap-hold-release 250 250 spc (layer-while-held extend)) break
+  nav (switch
+        ((key-timing 3 less-than $FLOW_TERM)) spc break
+        () (tap-hold-release $TAPPING_TERM $TAPPING_TERM spc (layer-while-held extend)) break
       )
+
+  sym (tap-hold-press $QUICK_TAP $HOLDING_TERM bspc (layer-while-held sym))
 )
 
-;; Chord outputs skip tap-hold waiting state, so a held mod never resolves (kanata #1615).
-;; Routing through a vkey makes the output go through waiting state: mod+chord resolves hold instantly.
-(defvirtualkeys
-  vesc  esc
-  vbspc bspc
-  vtab  tab
-  vret  ret
+;;==============================================================================
+;; defalias/latam.kbd
+;; Latin American QWERTY aliases
+;; Same alias names as qwerty.kbd; values are the US key names that produce
+;; each character on a LatAm host layout (RA = AltGr).
+;; Only the aliases used by the Sym layer are defined.
+;;==============================================================================
+
+(defalias
+  ñ  ;
+  {  '
+  }  \
+  ´  [      ;; dead key: accents (á é í ó ú), Shift gives ¨
+  ¿  =
+  \  RA--
+  /  S-7
+  pl S-8
+  pr S-9
+  |  `
+
+  @  RA-q
+  <  nubs
+  +  ]
+  =  S-0
+  &  S-6
+  ~  RA-]   ;; dead key
+  `  RA-\   ;; dead key
+  ^  RA-'   ;; dead key
+  .  .
+  ,  ,
+  -  /
 )
 
-;; Unreachable 2nd case registers $key as a repeat output: OS key-repeat ignores vkey targets.
-(deftemplate vk (name key)
-  (switch
-    () (multi (on-press press-vkey $name) (on-release release-vkey $name)) break
-    () $key break
-  )
-)
+;;==============================================================================
+;; Graphite 'main' layout (github.com/rdavison/graphite-layout)
+;; TODO: f6: go-to main layer f7: cycle transparent & gaming
+;;==============================================================================
 
-(defchordsv2
-  (x c) (t! vk vtab tab) 50 all-released (transparent)
-  (m ,) (t! vk vbspc bspc)  50 all-released (transparent)
-)
+;; ] key (+ on LatAm) types ´ instead
 
 (deflayer main
-  @trs @kb ' \
-       b   l   d   w   z    -    f   o   u   j    =
-  caps n   @la @ls @lc @lar @rar @rc @rs @ra i ;
-  @q   q   @lm m   c   v    k    p   .   @rm   ,
-  @sp ralt menu
+  @tr XX ' \ [
+       b   l   d   w   z    -   f   o   u   j
+       @ha @hs @hd @hf @hg  @hj @hk @hl @h; @h'
+  @q   q   x   m   c   v    k   p   .   /   ,
+  _ @nav @sym menu
 )
 
-(deflayer extend
-  f6 f7 pause prnt
-       prev vold pp   volu next   pgup home up   end   esc  _
-  _    _   lalt lsft lctl pause  pgdn left down right ret   lrld
-  _    mute lmet  menu C-ins S-ins tab  bspc spc  del   nubs
-  _  _ _
+;; home row mods
+
+(defalias
+  ha (t! hrm_pinky  n $lhs)
+  hs (t! hrm_ring   r $lhs)
+  hd (t! hrm_middle t $lhs)
+  hf (t! hrm_index  s $lhs)
+  hg (t! hrm_inner  g $lhs)
+  hj (t! hrm_inner  y $rhs)
+  hk (t! hrm_index  h $rhs)
+  hl (t! hrm_middle a $rhs)
+  h; (t! hrm_ring   e $rhs)
+  h' (t! hrm_pinky  i $rhs)
+
+  ;; lsft mirrors nubs (ANSI keyboards have no nubs), Shift when held
+  q (tap-hold-release $TAPPING_TERM $TAPPING_TERM q lsft)
+
+  tr (layer-switch transparent)
+  mn  (layer-switch main)
+  gm  (layer-switch gaming)
 )
 
 (deflayer transparent
-  @mn f7 - =
-          q w e r t  y u i o p \
-  caps    a s d f g  h j k l ; '
-  lsft nubs z x c v  n m , . /
-  spc ralt menu
+  @gm @mn  - = ]
+          q w e r t  u i o p [
+          a s d f g  j k l ; '
+  lsft nubs z x c v  m , . / rsft
+  lalt spc ralt menu
 )
 
-(deflayer kbm
-  @mn @mn - =
-          q w e r t  y u i o p \
-  caps    a s d f g  h j k l ; '
-  lsft nubs z x c v  n m , . /
-  spc pgdn pgup
+;; Right-shifted square movement: u/j/i/k = w/s/a/d, pinky y/h = sprint/crouch,
+;; index cluster o/l/p/;/[/' = e/f/r/g/x/z, 7-= = 1-6
+;; deflayermap so keys outside defsrc (number row, y, h, n) can be remapped;
+;; unmapped keys pass through.
+(deflayermap (gaming)
+  y w
+  u a
+  h s
+  j d
+
+  ;; pinky
+  r tab
+  f 2 ;;caps
+  t q
+  g lsft ;;a
+
+  ;; numrow
+  5 3 ;;1
+  6 1 ;;2
+  7 c ;;3
+  8 4
+  9 5
+  0 6
+
+  ;; index
+  i e
+  o r
+  p t
+  [ y
+  k f
+  l g
+  ; h
+
+  v z
+  b x
+  m ctl ;;c
+  , v
+  . b
+  / m
+
+  ralt pgup
+  menu pgdn
+
+  f6 @tr
+  f7 @mn
+
+  ;; remap in-game: 1 -> pgup
+
+;;==============================================================================
+;; Sym layer (RightThumb held): numbers on the top row + symbols, homerow mods kept.
+;; bspc/spc sit where Ext has them.
+;; Shift(homerow)+number gives the host layout's shifted numbers (LatAm: !""#$%&/()=).
+;;
+;;        1    2    3    4    5     6    7    8    9    0
+;;        ñ    {    }    ´    ¿     \    /    (    )    =
+;;   @    @    <    |    +    ~     &    bspc spc  `    ^
+;;==============================================================================
+
+(deflayer sym
+  _ _ _ _ _
+          1    2    3    4    5     6    7    8    9    0
+          @na  @ns  @nd  @nf  @ng   @nj  @nk  @nl  @n;  @n'
+  @n@ @@  @`   @<   @+   @~         @&   bspc @.  @-   @,
+  _ spc _ _
 )
+
+;; home row mods
+(defalias
+  na (t! hrm_pinky  @ñ  $lhs)
+  ns (t! hrm_ring   @{  $lhs)
+  nd (t! hrm_middle @}  $lhs)
+  nf (t! hrm_index  @´  $lhs)
+  ng (t! hrm_inner  @¿  $lhs)
+  nj (t! hrm_inner  @\ $rhs)
+  nk (t! hrm_index  @/  $rhs)
+  nl (t! hrm_middle @pl $rhs)
+  n; (t! hrm_ring   @pr $rhs)
+  n' (t! hrm_pinky  @=  $rhs)
+
+  ;; lsft mirrors nubs, like @q on main
+  n@ (tap-hold-release $TAPPING_TERM $TAPPING_TERM @@ lsft)
+)
+
+;;==============================================================================
+;; Ext layer (Space held): media on top, navigation under the right hand,
+;; plain homerow mods under the left hand.
+;; The `lrld` action stands for "live reload".
+;;==============================================================================
+
+(deflayer extend
+  f6 f7 pause prnt _
+       prev vold pp   volu next   pgup home up   end   esc
+       $HM5 $HM3 $HM2 $HM1 lrld   pgdn left down right ret
+  _    mute menu caps C-ins S-ins tab  bspc spc  del   nubs
+  _ _ XX _
+)
+
+;; vim: set ft=lisp:

@@ -1,29 +1,7 @@
 return {
-    {
-        "catppuccin/nvim",
-        enabled = false,
-        name = "catppuccin",
-        priority = 1000,
-        config = function()
-            vim.cmd.colorscheme("catppuccin-macchiato")
-        end,
-    },
-    {
-        "gbprod/nord.nvim",
-        enabled = false,
-        name = "nord",
-        priority = 1000,
-        config = function()
-            vim.cmd.colorscheme("nord")
-        end,
-    },
-    {
-        "ellisonleao/gruvbox.nvim",
-        enabled = true,
-        name = "gruvbox",
-        priority = 1000,
-        config = function()
-            vim.cmd.colorscheme("gruvbox")
-        end,
-    }
+  'gbprod/nord.nvim',
+  cond = not vim.g.vscode, -- VS Code provides this
+  lazy = false, -- main colorscheme, must be ready at startup
+  priority = 1000,
+  config = function() vim.cmd.colorscheme 'nord' end,
 }
