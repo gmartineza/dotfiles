@@ -50,7 +50,7 @@ else
   vim.opt.tabstop = 4
   vim.opt.termguicolors = true
   vim.opt.cursorline = true
-  vim.opt.wrap = false
+  vim.opt.wrap = true
   vim.opt.linebreak = true
   vim.opt.list = false
   vim.opt.signcolumn = "yes"
