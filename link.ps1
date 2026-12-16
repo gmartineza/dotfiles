@@ -4,6 +4,7 @@ $links = @{
     "$HOME\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" = "$d\Microsoft.PowerShell_profile.ps1"
     "$HOME\AppData\Roaming\zellij\config\config.kdl"              = "$d\.config\zellij\config.kdl"
     "$HOME\AppData\Local\nvim"                                    = "$d\.config\nvim"
+    "$HOME\.config\starship.toml"                                 = "$d\.config\starship\starship.toml"
 }
 foreach ($l in $links.GetEnumerator()) {
     $i = Get-Item $l.Key -Force -ErrorAction SilentlyContinue
