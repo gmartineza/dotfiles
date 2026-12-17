@@ -213,15 +213,15 @@
   j d
 
   ;; pinky
-  r tab
-  f 2 ;;caps
-  t q
-  g lsft ;;a
+  r q
+  f 3
+  t lsft
+  g lctl ;;a
 
   ;; numrow
-  5 3 ;;1
-  6 1 ;;2
-  7 c ;;3
+  5 tab
+  6 2
+  7 1
   8 4
   9 5
   0 6
@@ -231,19 +231,20 @@
   o r
   p t
   [ o
+  ] y
+  \ u
   k f
   l g
   ; h
 
   v z
   b x
-  m ctl ;;c
-  , v
-  . b
-  / m
+  , c
+  . v
+  / b
 
-  ralt pgup
-  menu pgdn
+  ralt pgdn
+  menu pgup
 
   f6 @tr
   f7 @mn
