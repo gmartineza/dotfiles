@@ -54,10 +54,20 @@ return {
       defaults = {
         layout_strategy = 'vertical',
         path_display = { 'truncate' },
+        -- --hidden/--no-ignore would otherwise list .git internals and build output (GBs of binaries)
+        file_ignore_patterns = { '^%.git[\\/]', '[\\/]%.git[\\/]', '^bin[\\/]', '[\\/]bin[\\/]', '^obj[\\/]', '[\\/]obj[\\/]', 'node_modules[\\/]', '[\\/]packages[\\/]', '%.vs[\\/]' },
+        -- Used by live_grep, live_grep_args and grep_string: include hidden + gitignored files, but skip build dirs
+        vimgrep_arguments = {
+          'rg', '--color=never', '--no-heading', '--with-filename', '--line-number', '--column', '--smart-case', '--hidden', '--no-ignore',
+          '--glob=!**/.git/**', '--glob=!**/bin/**', '--glob=!**/obj/**', '--glob=!**/node_modules/**', '--glob=!**/packages/**', '--glob=!**/.vs/**',
+        },
         mappings = {
           i = { ['<C-a>'] = actions.select_all, ['<M-p>'] = require('telescope.actions.layout').toggle_preview },
           n = { ['<C-a>'] = actions.select_all, ['<M-p>'] = require('telescope.actions.layout').toggle_preview },
         },
+      },
+      pickers = {
+        find_files = { hidden = true, no_ignore = true },
       },
       extensions = {
         ['ui-select'] = { require('telescope.themes').get_dropdown() },

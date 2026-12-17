@@ -12,7 +12,7 @@ return {
       keymaps = {
         ['<leader>sof'] = {
           desc = '[S]earch [O]il dir [F]iles',
-          callback = function() require('telescope.builtin').find_files { hidden = true, cwd = require('oil').get_current_dir() } end,
+          callback = function() require('telescope.builtin').find_files { hidden = true, no_ignore = true, cwd = require('oil').get_current_dir() } end,
         },
         ['<leader>sog'] = {
           desc = '[S]earch [O]il dir [G]rep',
