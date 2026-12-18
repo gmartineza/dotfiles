@@ -213,8 +213,8 @@
   j d
 
   ;; pinky
-  r q
-  f 3
+  r 3
+  f q
   t lsft
   g lctl ;;a
 
